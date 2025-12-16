@@ -39,6 +39,9 @@ def run():
     top = df['subreddit'].value_counts().head(15).reset_index()
     top.columns = ['subreddit','posts']
 
+    top_by_score = df.groupby('subreddit')['score'].sum().nlargest(15).reset_index()
+    top_by_score.columns = ['subreddit','total_score']
+
     build_wordcloud_image(text_all, 'static/wordclouds/global.png')
 
     per_sub = {}
@@ -54,6 +57,7 @@ def run():
     cache = {
         'basic': {'total_posts':int(len(df))},
         'top_subreddits': top.to_dict('records'),
+        'top_subreddits_by_score': top_by_score.to_dict('records'),
         'hourly': df.groupby('hour').size().reindex(range(24), fill_value=0).reset_index(name='posts').to_dict('records'),
         'sentiment': labels_all.value_counts().to_dict(),
         'global_wordcloud':'wordclouds/global.png',
